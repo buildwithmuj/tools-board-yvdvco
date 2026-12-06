@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The AI and Design Tools Board</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2317624f'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='%23c6f035' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg:#f4f5f1; --card:#ffffff; --ink:#14141a; --mid:#55556a; --line:#dfe1d9; --accent:#17624f; --accent-ink:#ffffff;
+    --lime:#c6f035; --soft:#eceee8; --focus:#257de0; --veil:rgba(16,19,17,.72);
+    --free-bg:#dff3e6; --free-ink:#0f5132; --mix-bg:#fff0c2; --mix-ink:#6b4a00; --paid-bg:#e9e5fb; --paid-ink:#3b2c8f; --ask-bg:#e6e7ea; --ask-ink:#3a3d45;
+    --shadow:0 1px 2px rgba(20,20,26,.06), 0 8px 24px rgba(20,20,26,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0f1210; --card:#181c19; --ink:#f1f3ee; --mid:#a9afa6; --line:#2a302b; --accent:#7bd3b5; --accent-ink:#0c1a15;
+      --soft:#202622; --focus:#7db7f5; --veil:rgba(0,0,0,.8);
+      --free-bg:#16372a; --free-ink:#a7e9c8; --mix-bg:#3d3211; --mix-ink:#f4d98a; --paid-bg:#2a2550; --paid-ink:#c9c1ff; --ask-bg:#2b2e33; --ask-ink:#d3d6dc;
+      --shadow:none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; }
+  body.locked { overflow: hidden; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 22px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  header.top { padding: 26px 0 10px; }
+  .brandrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { font-weight: 700; letter-spacing: .02em; }
+  .tag { background: var(--lime); color: #14141a; border-radius: 99px; padding: 3px 12px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-top: 26px; }
+  h1 { font-size: clamp(32px, 5.4vw, 58px); line-height: 1.02; letter-spacing: -.025em; margin: 0 0 12px; max-width: 14ch; }
+  .lead { color: var(--mid); font-size: 18px; max-width: 60ch; margin: 0 0 14px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--mid); font-size: 14px; margin: 0; padding: 0; list-style: none; }
+  .facts b { color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 16px; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { filter: brightness(1.08); }
+
+  .controls { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); padding: 12px 0 10px; border-bottom: 1px solid var(--line); margin-top: 14px; }
+  .search { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
+  .search svg { flex: none; color: var(--mid); }
+  .search input { flex: 1; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; padding: 11px 0; min-width: 0; }
+  .search input:focus { outline: none; }
+  .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 9px 0 2px; scrollbar-width: thin; }
+  .chips + .chips { padding-top: 5px; }
+  .chiplabel { flex: none; align-self: center; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--mid); min-width: 46px; }
+  .chip { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 6px 13px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  .chip span { color: var(--mid); margin-left: 5px; font-variant-numeric: tabular-nums; }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .chip[aria-pressed="true"] span { color: inherit; opacity: .8; }
+
+  .count { color: var(--mid); font-size: 14px; margin: 18px 0 12px; }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; padding-bottom: 44px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; text-decoration: none; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: transform .16s ease, border-color .16s ease; }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .shot { position: relative; aspect-ratio: 16 / 10; background: var(--soft); overflow: hidden; border-bottom: 1px solid var(--line); }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+  .ph { width: 100%; height: 100%; display: grid; place-content: center; text-align: center; padding: 16px; color: #fff; background: var(--g, #17624f); background-image: radial-gradient(120% 90% at 85% 0%, rgba(255,255,255,.28), transparent 60%), radial-gradient(90% 80% at 0% 100%, rgba(0,0,0,.28), transparent 60%); }
+  .ph b { font-size: clamp(24px, 3.2vw, 36px); letter-spacing: -.02em; line-height: 1.05; overflow-wrap: anywhere; }
+  .ph small { opacity: .85; font-size: 13px; margin-top: 6px; }
+  .pill { border-radius: 99px; padding: 3px 10px; font-size: 12.5px; font-weight: 700; white-space: nowrap; display: inline-block; }
+  .pill.free { background: var(--free-bg); color: var(--free-ink); }
+  .pill.mix { background: var(--mix-bg); color: var(--mix-ink); }
+  .pill.paid { background: var(--paid-bg); color: var(--paid-ink); }
+  .pill.ask { background: var(--ask-bg); color: var(--ask-ink); }
+  .shot .pill { position: absolute; left: 10px; top: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  .meta { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .group { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mid); }
+  .card h2 { font-size: 19px; line-height: 1.2; margin: 0; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .card p { margin: 2px 0 0; color: var(--mid); font-size: 14.5px; }
+  .empty { border: 1px dashed var(--line); border-radius: 16px; padding: 38px 20px; text-align: center; color: var(--mid); margin-bottom: 44px; }
+  .empty .btn { margin-top: 12px; }
+
+  /* The slide: one tool at a time, like a page in a book */
+  dialog.slide { border: 0; padding: 0; margin: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: var(--veil); color: var(--ink); }
+  dialog.slide::backdrop { background: transparent; }
+  .sheet { position: absolute; inset: 22px; background: var(--card); border-radius: 20px; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr); overflow: hidden; }
+  .stage { background: var(--soft); display: flex; align-items: center; justify-content: center; padding: 26px; min-width: 0; min-height: 0; }
+  .browser { width: 100%; max-height: 100%; border: 1px solid var(--line); border-radius: 14px; background: var(--card); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.14); }
+  .bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; border-bottom: 1px solid var(--line); flex: none; }
+  .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .bar span { margin-left: 8px; font-size: 13px; color: var(--mid); background: var(--soft); border-radius: 99px; padding: 2px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .view { aspect-ratio: 16 / 10; min-height: 0; overflow: hidden; }
+  .view img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+  .view .ph b { font-size: clamp(36px, 5vw, 64px); }
+  .panel { padding: 30px 30px 22px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; }
+  .panel-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .panel h2 { font-size: clamp(28px, 3.2vw, 40px); line-height: 1.05; letter-spacing: -.02em; margin: 0; overflow-wrap: anywhere; }
+  .panel .what { font-size: 17px; margin: 0; }
+  .panel dl { margin: 0; display: grid; gap: 12px; }
+  .panel dt { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mid); margin-bottom: 2px; }
+  .panel dd { margin: 0; overflow-wrap: anywhere; }
+  .panel .go { align-self: flex-start; margin-top: 2px; }
+  .pager { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .pager .n { color: var(--mid); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .icon { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; cursor: pointer; }
+  .icon:hover { border-color: var(--accent); }
+  .icon[disabled] { opacity: .35; cursor: default; }
+  .keys { color: var(--mid); font-size: 12.5px; text-align: center; margin: 0; }
+
+  footer { border-top: 1px solid var(--line); padding: 22px 0 46px; color: var(--mid); font-size: 14px; }
+  footer p { margin: 0 0 8px; max-width: 82ch; }
+
+  @media (max-width: 900px) {
+    .sheet { inset: 0; border-radius: 0; grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .stage { padding: 12px; }
+    .browser { max-height: 36dvh; }
+    .panel { padding: 20px 18px 16px; }
+    .keys { display: none; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 14px; }
+    .board { grid-template-columns: 1fr; }
+    .lead { font-size: 16.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brandrow"><span class="brand">BespokeWebCo</span><span class="tag">Live board</span></div>
+    <div class="hero">
+      <div>
+        <h1>The AI and Design Tools Board</h1>
+        <p class="lead">Tools for designing and building websites with AI: where to find ideas, ready-made components, AI builders, design assets and launch help. Every price was read from the tool&#x27;s own site.</p>
+        <ul class="facts">
+          <li><b id="total"></b> tools</li>
+          <li><b id="freecount"></b> free or with a free plan</li>
+          <li>Last checked <b>6 December 2026</b></li>
+        </ul>
+      </div>
+      <button class="btn primary" id="play" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+        Flick through like a book
+      </button>
+    </div>
+  </header>
+</div>
+<div class="controls">
+  <div class="wrap">
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span class="sr">Search the board</span>
+      <input id="q" type="search" placeholder="Search, for example: icons, React, free, animation" autocomplete="off">
+    </label>
+    <div class="chips" id="groups" role="group" aria-label="Filter by group"></div>
+    <div class="chips" id="prices" role="group" aria-label="Filter by price"></div>
+  </div>
+</div>
+<main class="wrap">
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="board" id="board"></div>
+  <div class="empty" id="empty" hidden>Nothing matches that. Try a shorter search or fewer filters.<br><button class="btn" id="reset" type="button">Show everything</button></div>
+</main>
+<footer>
+  <div class="wrap">
+    <p><b>Prices change.</b> Each price was read from the tool's own site on the date above. Check the site before you pay for anything.</p>
+    <p>None of these links are affiliate links, and BespokeWebCo is not connected to any of the tools shown. Names, trade marks and the designs in the pictures belong to their owners. Each picture shows the tool's own public home page.</p>
+    <p>This page is for buyers of the guide. Please do not share the link. Spotted a dead link, or know a tool that belongs here? Message BespokeWebCo on Etsy.</p>
+  </div>
+</footer>
+
+<dialog class="slide" id="slide" aria-labelledby="s-name">
+  <div class="sheet">
+    <div class="stage">
+      <div class="browser">
+        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span id="s-host"></span></div>
+        <div class="view" id="s-view"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-top">
+        <span class="group" id="s-group"></span>
+        <button class="icon" id="s-close" type="button" aria-label="Close and go back to the board">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <h2 id="s-name"></h2>
+      <div><span class="pill" id="s-pill"></span></div>
+      <p class="what" id="s-what"></p>
+      <dl id="s-facts"></dl>
+      <a class="btn primary go" id="s-go" target="_blank" rel="noopener noreferrer"></a>
+      <div class="pager">
+        <button class="icon" id="s-prev" type="button" aria-label="Previous tool">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="n" id="s-n" aria-live="polite"></span>
+        <button class="icon" id="s-next" type="button" aria-label="Next tool">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <p class="keys">Use the left and right arrow keys to turn the page. Esc closes.</p>
+    </div>
+  </div>
+</dialog>
+
+<script id="data" type="application/json">{"groups": {"ai": "AI builders", "agents": "Skills for AI coding tools", "components": "Components", "inspiration": "Inspiration", "assets": "Fonts, icons and assets", "launch": "Launch and grow"}, "tools": [{"name": "Brik", "url": "https://brik.space/", "group": "ai", "price": "mix", "what": "A Wix product where you describe a visual effect and an AI builds you a small design tool with sliders. It suits image effects, logo animations, moving type and 3D scenes.", "best_for": "Custom motion and generative visuals without coding the effect", "price_note": "Free plan with 60 credits a month. Paid plans $9, $15 or $50 a month.", "notes": "Free exports carry a watermark. Code and embed export start at the $15 plan.", "slug": "brik", "img": true}, {"name": "GetLayers AI", "url": "https://www.getlayers.ai/", "group": "ai", "price": "mix", "what": "Website templates, sections, 3D scenes and backgrounds delivered as prompts. Copy one into your AI tool and it builds the piece.", "best_for": "Cinematic-looking sites from AI coding tools", "price_note": "A set of free layers. Lifetime plans $139, $199 or $249.", "notes": "The two cheaper plans cap how many prompts you can copy each day. Full source code and the MCP connector come only with the $249 plan.", "slug": "getlayers-ai", "img": true}, {"name": "Loonis", "url": "https://loonis.co/", "group": "ai", "price": "mix", "what": "An AI website builder aimed at six kinds of business, including startups, consulting, property and medical. It drafts a site from your existing website, your documents or a short chat, then hosts it.", "best_for": "A small firm that wants a marketing site quickly", "price_note": "Free plan with one site. Pro $29 a month, Premium $54 a month.", "notes": "The free site shows a 'Made with Loonis' badge. Downloading the site's code is not available yet.", "slug": "loonis", "img": true}, {"name": "Modulify", "url": "https://modulify.ai/", "group": "ai", "price": "mix", "what": "An AI builder for websites, dashboards and simple apps, with hosting and a database included. It can also import a site from Webflow, Framer, Wix or Shopify.", "best_for": "A hosted site or internal tool from a prompt, with no coding", "price_note": "Free plan with 35 one-off credits. Starter $20 a month and Pro $40 a month, billed yearly.", "notes": "The free plan keeps Modulify branding and has no custom domain. Code export is Pro only.", "slug": "modulify", "img": true}, {"name": "MotionSites", "url": "https://motionsites.ai/", "group": "ai", "price": "paid", "what": "A library of ready-written prompts, source code and animated backgrounds. Paste a prompt into an AI site builder and get an animated landing page.", "best_for": "A polished, animated starting design for an AI-built landing page", "price_note": "3 months $129, yearly $279, lifetime $399. Small prompt packs from $49.", "notes": "No free plan. Its MCP connector works with Claude, Claude Code, Cursor and Codex, but every design needs a paid plan.", "slug": "motionsites", "img": true}, {"name": "Omma", "url": "https://omma.build/", "group": "ai", "price": "mix", "what": "A chat-based builder from the makers of Spline. Describe what you want and it makes websites, web apps, 3D scenes, small games and slide decks.", "best_for": "Interactive or 3D web pieces from a text prompt", "price_note": "Free plan with 50 credits a month. Pro $39 a month, Max $129 a month.", "notes": "The free plan generates code. Images, 3D models and your own domain start at Pro.", "slug": "omma", "img": true}, {"name": "OpenArt", "url": "https://openart.ai/", "group": "ai", "price": "mix", "what": "An AI image, video and audio generator that puts many different models under one account.", "best_for": "Images and short videos for sites, ads and social posts", "price_note": "40 free credits to try. Plans from $14 a month; Plus is $34 a month.", "notes": "Commercial use needs the Plus plan or above. The free credits and the Starter plan are for non-commercial use only.", "slug": "openart", "img": true}, {"name": "Astryx", "url": "https://astryx.atmeta.com/", "group": "agents", "price": "free", "what": "Meta's open-source design system: more than 190 accessible React components with ready-made themes and dark mode. Its setup tool also writes guidance for AI coding tools.", "best_for": "A React team that wants a big-company design system", "price_note": "Free and open source.", "notes": "Still in beta. It is built on StyleX, not Tailwind.", "slug": "astryx", "img": true}, {"name": "Design Systems Surf", "url": "https://designsystems.surf/", "group": "agents", "price": "mix", "what": "A reference library of real companies' design systems and components, with a web app for building and auditing your own.", "best_for": "Seeing how others do it before you build or document a design system", "price_note": "Free plan with one project. Pro $190 a year.", "notes": "It is a research and documentation tool, not a set of components to install. Exports rules for AI coding tools.", "slug": "design-systems-surf", "img": true}, {"name": "design.how", "url": "https://design.how/skills", "group": "agents", "price": "free", "what": "Nine skills that have an AI coding tool build, migrate, document and review a design system, plus three for making your own font, logo and motion video. The site also lists company design systems and UI libraries.", "best_for": "Keeping an AI-built product consistent", "price_note": "Free. You enter your email to unlock the skills.", "notes": "The install command stays hidden until you give an email address.", "slug": "design-how", "img": true}, {"name": "scroll-craft", "url": "https://github.com/nateherkai/scroll-craft", "group": "agents", "price": "free", "what": "An open-source skill that guides an AI coding tool to build an immersive, scroll-driven website, then tests the result in a browser.", "best_for": "A showy scroll-animated marketing site built with Claude Code or Codex", "price_note": "Free (MIT licence).", "notes": "Generating video or images through its optional AI service costs money. The author has only run it on Windows.", "slug": "scroll-craft", "img": true}, {"name": "UI Skills", "url": "https://www.ui-skills.com/", "group": "agents", "price": "free", "what": "A catalogue of skills, which are instruction packs that teach an AI coding tool to do interface work well. It installs with one command.", "best_for": "Making an AI coding tool follow good interface practice", "price_note": "Free and open source. No paid plan is shown.", "notes": "Works with Claude Code, Cursor, Codex, GitHub Copilot and others.", "slug": "ui-skills", "img": true}, {"name": "21st", "url": "https://21st.dev/", "group": "components", "price": "mix", "what": "A large community marketplace of React components, templates, themes and shaders. Preview an item, then copy the code or a ready-made prompt for your AI tool.", "best_for": "The biggest searchable catalogue for React and Tailwind", "price_note": "Free plan allows 2 component copies a day. Builder from $6 a month, billed yearly.", "notes": "Has 'Copy prompt' buttons for Cursor, Claude Code, v0 and Lovable, plus an MCP connector. The site states no licence, and items come from many authors.", "slug": "21st", "img": true}, {"name": "Bencho", "url": "https://bencho.dev/", "group": "components", "price": "mix", "what": "A library of 192 small interactive React pieces, such as press, drag, hover and swipe effects. Each has settings you can tune before you copy it.", "best_for": "Tactile micro-interactions you can adjust first", "price_note": "A selection is free. Pro €79 a year, or a one-off 'Forever' price of €149.", "notes": "Forever was on sale at €99 until 26 December 2026. Pro includes an MCP connector for Claude, Cursor and Codex, and more than 180 interface sounds.", "slug": "bencho", "img": true}, {"name": "beUI", "url": "https://beui.dev/", "group": "components", "price": "mix", "what": "A free, open-source library of animated components for React and React Native, with charts, micro-interactions and interface sounds. beUI Pro sells full page templates and premium blocks.", "best_for": "Polished motion components for React or React Native apps", "price_note": "Free library. Pro $129 a year, or $179 once for web.", "notes": "The free library is MIT licensed, with more than 230 React components.", "slug": "beui", "img": true}, {"name": "Componentry", "url": "https://componentry.dev/", "group": "components", "price": "free", "what": "A library of about 50 animated React components that you install with the shadcn command and then edit.", "best_for": "Polished animated components added by command or through your AI editor", "price_note": "Free (MIT licence).", "notes": "Has setup instructions for Claude Code and Cursor.", "slug": "componentry", "img": true}, {"name": "Dot Matrix", "url": "https://dotmatrix.zzzzshawn.cloud/", "group": "components", "price": "free", "what": "A free collection of more than 55 dot-matrix style loading animations for React.", "best_for": "A distinctive loading spinner", "price_note": "Free.", "notes": "Installs one loader at a time with the shadcn command. Commercial use is allowed, but the licence forbids reselling or repackaging the loaders.", "slug": "dot-matrix", "img": true}, {"name": "Libraries.dev", "url": "https://libraries.dev/", "group": "components", "price": "mix", "what": "A small set of visual effects for AI-style interfaces, such as animated borders, thinking orbs and liquid-metal effects. Each comes as a prompt that your AI coding tool uses to install it.", "best_for": "Distinctive effects for an AI chat or voice product", "price_note": "Free plan. Pro $9 a month or $149 once; Business $29 a month.", "notes": "The effect libraries are MIT licensed. The AI models are for non-commercial use on the free plan.", "slug": "libraries-dev", "img": true}, {"name": "ObsidianUI", "url": "https://www.obsidianui.dev/", "group": "components", "price": "free", "what": "A small open-source set of animated React components, including galleries, sliders and text effects. You copy the full source into your project.", "best_for": "A handful of free, distinctive animated pieces", "price_note": "Free (MIT licence).", "notes": "13 components so far. No account or key needed.", "slug": "obsidianui", "img": true}, {"name": "Opensource UI", "url": "https://opensourceui.in/", "group": "components", "price": "free", "what": "Free copy-and-paste React and Next.js components, strong on device mock-ups such as phones, laptops and watches.", "best_for": "Free device mock-ups and everyday interface pieces", "price_note": "Free.", "notes": "MIT licence, with no credit required. Built with Tailwind.", "slug": "opensource-ui", "img": true}, {"name": "Originkit", "url": "https://www.originkit.dev/", "group": "components", "price": "free", "what": "A library of more than 870 animated components and ready-made page sections such as heroes, pricing tables and footers.", "best_for": "Free animated pieces for a marketing site", "price_note": "Free.", "notes": "The licence allows commercial and client work in unlimited projects. You may not sell or redistribute the components themselves.", "slug": "originkit", "img": true}, {"name": "Rare UI", "url": "https://www.rareui.com/", "group": "components", "price": "free", "what": "A free, open-source collection of 31 unusual animated React components. Each is one file, added with the shadcn command.", "best_for": "A few standout animated components for a shadcn project", "price_note": "Free.", "notes": "The licence asks for a visible credit linking back to Rare UI. Also installs through MCP.", "slug": "rare-ui", "img": false}, {"name": "React Bits", "url": "https://reactbits.dev/", "group": "components", "price": "mix", "what": "An open-source collection of more than 200 animated React components and backgrounds. A separate paid product adds page blocks and templates.", "best_for": "Eye-catching animated effects without writing them yourself", "price_note": "Free library. React Bits Pro is a one-off $129, $249 or $349.", "notes": "Each component comes in JavaScript or TypeScript, with plain CSS or Tailwind. The licence is MIT with an extra clause that stops you selling the components themselves.", "slug": "react-bits", "img": true}, {"name": "Skiper UI", "url": "https://skiper-ui.com/", "group": "components", "price": "mix", "what": "More than 100 unusual animated components made for shadcn/ui projects. A few are free and the rest unlock with one payment.", "best_for": "Eye-catching animated pieces for a shadcn/ui project", "price_note": "Some free. Premium $129 once.", "notes": "Free components must credit Skiper UI. The author says most are recreations of existing designs.", "slug": "skiper-ui", "img": true}, {"name": "ThreeUI", "url": "https://threeui.com/", "group": "components", "price": "mix", "what": "A catalogue of 3D scenes, shader backgrounds, hero sections, buttons and whole landing pages, with source code.", "best_for": "Ready-made 3D or shader visuals for a marketing site", "price_note": "The catalogue has a free section and a Pro section. Pro is $199 a year or $299 once.", "notes": "Built on Three.js and WebGL. The MCP connector is Pro only.", "slug": "threeui", "img": true}, {"name": "Uiverse", "url": "https://uiverse.io/", "group": "components", "price": "free", "what": "A community library of more than 7,000 small interface elements such as buttons, cards, loaders and toggles. Copy any of them as HTML and CSS, Tailwind, React or Figma.", "best_for": "A quick ready-made button, loader or card", "price_note": "Free for personal and commercial use.", "notes": "Published under the MIT licence.", "slug": "uiverse", "img": false}, {"name": "Built by Designers", "url": "https://builtbydesigners.com/", "group": "inspiration", "price": "free", "what": "A directory of about 190 products, tools and side projects made by designers.", "best_for": "Seeing what other designers have shipped", "price_note": "Free to browse.", "notes": "You can submit your own project.", "slug": "built-by-designers", "img": true}, {"name": "CollectUI", "url": "https://collectui.com/", "group": "inspiration", "price": "free", "what": "A daily gallery of interface designs sorted by type, such as onboarding screens, sliders, modals and dark mode.", "best_for": "Quick references for one specific interface pattern", "price_note": "Free.", "notes": "Carries a lot of sponsor adverts.", "slug": "collectui", "img": true}, {"name": "Cosmos", "url": "https://www.cosmos.so/", "group": "inspiration", "price": "mix", "what": "A place to search for images and save them into collections, in the same family as Pinterest. You can search by colour or by similar image.", "best_for": "Mood boards on any subject, not just websites", "price_note": "Free to join. A paid Premium plan exists, but the site does not show its price.", "notes": "You need an account. Premium adds image downloads and shared collections.", "slug": "cosmos", "img": false}, {"name": "Design Minis", "url": "https://www.designminis.com/", "group": "inspiration", "price": "free", "what": "A directory of about 170 small single-purpose design tools, such as colour pickers, type scales, easing editors and shadow generators.", "best_for": "A quick utility for one job", "price_note": "Free.", "notes": "Each listed tool is marked free, freemium or paid.", "slug": "design-minis", "img": true}, {"name": "Designeer", "url": "https://designeer.xyz/", "group": "inspiration", "price": "free", "what": "A hand-curated catalogue of component libraries, icons, fonts, tools, inspiration sites and portfolios.", "best_for": "One bookmark for components, tools and reference sites", "price_note": "Free.", "notes": "Run by one person who reviews each listing. Paid placements are labelled.", "slug": "designeer", "img": true}, {"name": "Godly", "url": "https://godly.design/", "group": "inspiration", "price": "free", "what": "A curated gallery of websites, apps, app icons, logos and page sections such as heroes and footers.", "best_for": "Section-level references, with a list of design and AI tools", "price_note": "Free.", "notes": "Pages have buttons that send their content straight to ChatGPT, Claude, Cursor or v0.", "slug": "godly", "img": true}, {"name": "Inspora", "url": "https://www.inspora.design/", "group": "inspiration", "price": "free", "what": "A curated archive of recent design work with credits and links back to the people who made it. Filter by web, branding, product, motion, illustration, 3D or print.", "best_for": "References across disciplines, with creator credits", "price_note": "Free.", "notes": "An account is only needed to save items.", "slug": "inspora", "img": true}, {"name": "Landbook", "url": "https://land-book.com/", "group": "inspiration", "price": "mix", "what": "A gallery of more than 12,000 website designs and 45,000 page sections. Filter by page type, section or colour and save favourites to boards.", "best_for": "Landing-page and section references", "price_note": "Free forever. Pro is $9 a month.", "notes": "Has a 'Copy to Figma' feature.", "slug": "landbook", "img": false}, {"name": "Landdding", "url": "https://landdding.com/", "group": "inspiration", "price": "mix", "what": "A gallery of landing pages and templates built on Webflow, Framer, WordPress, Wix and Squarespace. Filter by platform, category or colour.", "best_for": "Landing-page references for one specific platform", "price_note": "Limited free access. Pro is $48 a year.", "notes": "The free plan limits how much of the feed, search and categories you can see.", "slug": "landdding", "img": true}, {"name": "Rachel How: Resources", "url": "https://www.rachelhow.com/resources", "group": "inspiration", "price": "free", "what": "A designer's personal list of the tools and kit she uses, her own downloads, and discount offers for design tools.", "best_for": "Beginner designers and freelancers after a recommended-tools list", "price_note": "Free to read. Her own downloads are sold in a separate shop.", "notes": "Most outbound links are referral links.", "slug": "rachel-how-resources", "img": true}, {"name": "Recent", "url": "https://recent.design/", "group": "inspiration", "price": "free", "what": "A curated feed of design work: websites, branding, motion, launch videos, app icons and more. It also keeps a list of design skills for AI coding tools.", "best_for": "A broad daily feed in one place", "price_note": "Free.", "notes": "The skills page lists 25 design and front-end skills with install buttons.", "slug": "recent", "img": true}, {"name": "SEESAW", "url": "https://www.seesaw.website/", "group": "inspiration", "price": "free", "what": "A hand-picked gallery of well-designed websites. Each site has its own page listing the fonts it uses.", "best_for": "A fast feed of current tech and startup sites, and spotting their fonts", "price_note": "Free.", "notes": "No account needed.", "slug": "seesaw", "img": true}, {"name": "animos", "url": "https://animos.app/", "group": "assets", "price": "mix", "what": "Motion templates for showing off design work. Pick one of 25 looping animations, drop in your images or videos, and export a video from your browser.", "best_for": "Animated showcase clips for a portfolio or social post", "price_note": "720p export is free forever. Pro $9 a month or $90 a year for HD up to 8K.", "notes": "No account needed to start. Your files stay on your device.", "slug": "animos", "img": true}, {"name": "Craftwork", "url": "https://craftwork.design/", "group": "assets", "price": "mix", "what": "A marketplace of design assets from independent designers: UI kits, website templates, fonts, icons, illustrations, 3D assets and mock-ups.", "best_for": "Ready-made UI kits, templates or illustrations for a project", "price_note": "Free plan with 5 premium assets a month. $49 a quarter, $149 a year or $449 once.", "notes": "Paid downloads include a commercial licence. Has an MCP connector for Claude Code, Cursor and Codex.", "slug": "craftwork", "img": true}, {"name": "FeralUI", "url": "https://feralui.dev/", "group": "assets", "price": "free", "what": "A set of free web tools and playful, physics-based experiments. The gradient builder makes mesh, grainy and animated gradients.", "best_for": "A free gradient maker and interaction ideas", "price_note": "The gradient builder and the other tools are free.", "notes": "The gradient builder needs no account.", "slug": "feralui", "img": true}, {"name": "Flowmance", "url": "https://www.flowmance.com/", "group": "assets", "price": "mix", "what": "A library of website templates and copy-and-paste sections for Webflow, Framer, Figma, HTML, Next.js and Astro. It also has a free search for about 8,700 open-source icons.", "best_for": "Ready-made sections and a quick icon search", "price_note": "Icons are free. A free account gives 22 templates and 83 sections. All Access $79 a quarter or $199 a year; lifetime $499.", "notes": "Copying an icon needs no account. Has an MCP connector and design-system files for AI coding tools.", "slug": "flowmance", "img": true}, {"name": "Grainient", "url": "https://grainient.supply/", "group": "assets", "price": "paid", "what": "A library of more than 1,000 ready-made gradient backgrounds: grainy, smooth, animated and AI-generated.", "best_for": "High-resolution gradient backgrounds for hero sections, decks and branding", "price_note": "Lifetime access $299. A yearly plan is also offered, but the page shows conflicting prices for it.", "notes": "Includes a commercial licence. A few gradients are free.", "slug": "grainient", "img": true}, {"name": "Pangram Pangram", "url": "https://pangrampangram.com/", "group": "assets", "price": "mix", "what": "An independent type foundry with distinctive typefaces such as Neue Montreal and Editorial New. Every font can be downloaded to try before you buy.", "best_for": "Finding a brand typeface and testing it in mock-ups first", "price_note": "Free to try for personal use. Commercial licences from $40, priced by how you use the font.", "notes": "The free files are for personal and pitch work only. Any commercial project needs a paid licence.", "slug": "pangram-pangram", "img": true}, {"name": "Pryzm", "url": "https://pryzm.design/", "group": "assets", "price": "mix", "what": "A browser studio for making backgrounds and looping background animations from layered gradients, glass and grain effects.", "best_for": "A custom gradient or animated hero background", "price_note": "Free forever plan. Pro $9 a month.", "notes": "Free video exports carry a watermark. Embed code and 4K export are Pro only.", "slug": "pryzm", "img": true}, {"name": "ezgif", "url": "https://ezgif.com/", "group": "launch", "price": "free", "what": "A free browser toolbox for GIFs, images and short videos: convert, resize, crop, cut, compress and add text.", "best_for": "A quick one-off fix without installing anything", "price_note": "Free.", "notes": "Video uploads up to 200MB, with no watermark and no sign-up. Uploaded files are deleted after an hour.", "slug": "ezgif", "img": true}, {"name": "Halogen", "url": "https://halogenrecorder.com/", "group": "launch", "price": "ask", "what": "A Mac app that your AI coding tool drives from the terminal. It captures the iOS Simulator and turns the captures into App Store style screenshots and demo videos.", "best_for": "Launch screenshots and demo clips for an iOS app", "price_note": "No price is shown on the site.", "notes": "Mac only (macOS 14 or later) and still in beta.", "slug": "halogen", "img": true}, {"name": "Product Now", "url": "https://product.now/", "group": "launch", "price": "free", "what": "A browsable directory of software products, mostly AI and startup tools, sorted into categories.", "best_for": "Scouting for new tools, or listing your own product", "price_note": "Free to browse.", "notes": "Paid premium listings exist, so some placements are sponsored.", "slug": "product-now", "img": true}, {"name": "SubmitMap", "url": "https://submitmap.com/", "group": "launch", "price": "mix", "what": "A directory of about 850 launch platforms and startup directories, each with its rules, submission steps and common reasons for rejection.", "best_for": "Deciding where a new product is worth submitting", "price_note": "Free to read. Paid plans from $9 a month, or $250 once.", "notes": "The paid dashboard lets your own AI tool fill in the submission forms.", "slug": "submitmap", "img": true}, {"name": "SuperX", "url": "https://superx.so/", "group": "launch", "price": "paid", "what": "A growth toolkit for X (Twitter): write and schedule posts, get AI rewrites, browse viral posts for ideas and track analytics.", "best_for": "Marketing a product on X when you post often", "price_note": "From $49 a month. No free plan, only a trial.", "notes": "It can automate replies and direct messages, so check X's automation rules first.", "slug": "superx", "img": true}, {"name": "TrustMRR", "url": "https://trustmrr.com/", "group": "launch", "price": "mix", "what": "A public leaderboard of startups whose revenue is verified through their payment provider, with a marketplace for buying and selling them.", "best_for": "Showing verified revenue, benchmarking, or buying a small online business", "price_note": "Free to browse and to add a startup. Selling listings from $29.", "notes": "Acquisitions carry a 3% marketplace fee.", "slug": "trustmrr", "img": true}]}</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var tools = D.tools, groups = D.groups;
+  var PRICE = { free: 'Free', mix: 'Free + paid', paid: 'Paid', ask: 'Price not shown' };
+  var TINT = { ai: '#5b4bdb', agents: '#17624f', components: '#c2410c', inspiration: '#be185d', assets: '#0e7490', launch: '#a16207' };
+  var state = { q: '', group: 'all', price: 'all' };
+  var shown = [], at = -1, opener = null;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  tools.forEach(function (t) { t._hay = [t.name, t.what, t.best_for, t.price_note, t.notes, groups[t.group], PRICE[t.price], host(t.url)].join(' ').toLowerCase(); });
+
+  function matches(t, skip) {
+    if (skip !== 'group' && state.group !== 'all' && t.group !== state.group) return false;
+    if (skip !== 'price' && state.price !== 'all' && t.price !== state.price) return false;
+    if (state.q) { var words = state.q.toLowerCase().split(/\s+/).filter(Boolean); for (var i = 0; i < words.length; i++) if (t._hay.indexOf(words[i]) < 0) return false; }
+    return true;
+  }
+  function chip(kind, key, label, n) {
+    return '<button type="button" class="chip" data-kind="' + kind + '" data-key="' + esc(key) + '" aria-pressed="' + (state[kind] === key) + '">' + esc(label) + '<span>' + n + '</span></button>';
+  }
+  function picture(t, big) {
+    if (t.img) return '<img src="img/' + esc(t.slug) + (big ? '' : '-s') + '.webp" alt="The ' + esc(t.name) + ' home page" width="' + (big ? 1440 : 720) + '" height="' + (big ? 900 : 450) + '"' + (big ? '' : ' loading="lazy"') + '>';
+    return '<div class="ph" style="--g:' + TINT[t.group] + '"><b>' + esc(t.name) + '</b><small>' + esc(host(t.url)) + '</small></div>';
+  }
+  function render() {
+    var forGroup = tools.filter(function (t) { return matches(t, 'group'); });
+    var forPrice = tools.filter(function (t) { return matches(t, 'price'); });
+    var gh = '<span class="chiplabel">Group</span>' + chip('group', 'all', 'All', forGroup.length);
+    Object.keys(groups).forEach(function (g) { gh += chip('group', g, groups[g], forGroup.filter(function (t) { return t.group === g; }).length); });
+    $('groups').innerHTML = gh;
+    var ph = '<span class="chiplabel">Price</span>' + chip('price', 'all', 'Any', forPrice.length);
+    Object.keys(PRICE).forEach(function (p) { ph += chip('price', p, PRICE[p], forPrice.filter(function (t) { return t.price === p; }).length); });
+    $('prices').innerHTML = ph;
+
+    shown = tools.filter(function (t) { return matches(t); });
+    $('count').textContent = shown.length === tools.length ? 'Showing all ' + tools.length + ' tools. Click one to open it.' : 'Showing ' + shown.length + ' of ' + tools.length + ' tools';
+    $('empty').hidden = shown.length > 0;
+    $('play').disabled = shown.length === 0;
+    $('board').innerHTML = shown.map(function (t) {
+      return '<a class="card" href="#/' + esc(t.slug) + '" data-slug="' + esc(t.slug) + '">' +
+        '<div class="shot">' + picture(t, false) + '<span class="pill ' + t.price + '">' + PRICE[t.price] + '</span></div>' +
+        '<div class="meta"><span class="group">' + esc(groups[t.group]) + '</span><h2>' + esc(t.name) + '</h2><p>' + esc(t.best_for) + '</p></div></a>';
+    }).join('');
+  }
+
+  function fact(label, text) { return text ? '<div><dt>' + label + '</dt><dd>' + esc(text) + '</dd></div>' : ''; }
+  function show(i) {
+    at = i; var t = shown[i];
+    $('s-host').textContent = host(t.url);
+    $('s-view').innerHTML = picture(t, true);
+    $('s-group').textContent = groups[t.group];
+    $('s-name').textContent = t.name;
+    $('s-pill').className = 'pill ' + t.price; $('s-pill').textContent = PRICE[t.price];
+    $('s-what').textContent = t.what;
+    $('s-facts').innerHTML = fact('Best for', t.best_for) + fact('Price', t.price_note) + fact('Good to know', t.notes);
+    $('s-go').innerHTML = 'Open ' + esc(host(t.url)) + ' <span aria-hidden="true">&#8599;</span><span class="sr">(opens in a new tab)</span>';
+    $('s-go').href = t.url;
+    $('s-n').textContent = (i + 1) + ' of ' + shown.length;
+    $('s-prev').disabled = i === 0; $('s-next').disabled = i === shown.length - 1;
+    document.querySelector('.panel').scrollTop = 0;
+    if (location.hash !== '#/' + t.slug) history.replaceState(null, '', '#/' + t.slug);
+    var next = shown[i + 1]; if (next && next.img) { new Image().src = 'img/' + next.slug + '.webp'; }
+  }
+  function open(i, from) {
+    if (i < 0 || i >= shown.length) return;
+    opener = from || null;
+    show(i);
+    if (!$('slide').open) { $('slide').showModal(); document.body.classList.add('locked'); }
+  }
+  function close() { if ($('slide').open) $('slide').close(); }
+  $('slide').addEventListener('close', function () {
+    document.body.classList.remove('locked');
+    history.replaceState(null, '', location.pathname + location.search);
+    var back = opener || (at >= 0 && document.querySelector('.card[data-slug="' + shown[at].slug + '"]'));
+    if (back && back.focus) back.focus();
+  });
+  function step(d) { var n = at + d; if (n >= 0 && n < shown.length) show(n); }
+
+  document.addEventListener('click', function (e) {
+    var card = e.target.closest('.card');
+    if (card) { e.preventDefault(); open(shown.findIndex(function (t) { return t.slug === card.dataset.slug; }), card); return; }
+    var b = e.target.closest('.chip');
+    if (b) { state[b.dataset.kind] = b.dataset.key; render(); var again = document.querySelector('.chip[data-kind="' + b.dataset.kind + '"][data-key="' + b.dataset.key + '"]'); if (again) again.focus(); return; }
+    if (e.target.id === 'reset') { state = { q: '', group: 'all', price: 'all' }; $('q').value = ''; render(); $('q').focus(); return; }
+    if (e.target === $('slide')) close();
+  });
+  $('play').addEventListener('click', function () { open(0, $('play')); });
+  $('s-close').addEventListener('click', close);
+  $('s-prev').addEventListener('click', function () { step(-1); });
+  $('s-next').addEventListener('click', function () { step(1); });
+  $('slide').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  });
+  var x0 = null;
+  $('slide').addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  $('slide').addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1); }, { passive: true });
+  $('q').addEventListener('input', function () { state.q = this.value.trim(); render(); });
+
+  $('total').textContent = tools.length;
+  $('freecount').textContent = tools.filter(function (t) { return t.price === 'free' || t.price === 'mix'; }).length;
+  render();
+  var first = decodeURIComponent(location.hash.replace(/^#\//, ''));
+  if (first) open(shown.findIndex(function (t) { return t.slug === first; }));
+})();
+</script>
+</body>
+</html>
