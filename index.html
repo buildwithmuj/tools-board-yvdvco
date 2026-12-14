@@ -46,23 +46,26 @@
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .btn.primary:hover { filter: brightness(1.08); }
 
-  .controls { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); padding: 12px 0 10px; border-bottom: 1px solid var(--line); margin-top: 14px; }
-  .search { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
+  /* Filters: a sticky nav down the left on wide screens, a sticky bar across the top on narrow ones */
+  .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 22px; }
+  .side { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 2px 2px 16px; scrollbar-width: thin; }
+  .search { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
   .search svg { flex: none; color: var(--mid); }
-  .search input { flex: 1; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; padding: 11px 0; min-width: 0; }
+  .search input { flex: 1; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; padding: 10px 0; min-width: 0; }
   .search input:focus { outline: none; }
   .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
-  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 9px 0 2px; scrollbar-width: thin; }
-  .chips + .chips { padding-top: 5px; }
-  .chiplabel { flex: none; align-self: center; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--mid); min-width: 46px; }
-  .chip { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 6px 13px; font-size: 14px; cursor: pointer; white-space: nowrap; }
-  .chip span { color: var(--mid); margin-left: 5px; font-variant-numeric: tabular-nums; }
-  .chip:hover { border-color: var(--accent); }
-  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
-  .chip[aria-pressed="true"] span { color: inherit; opacity: .8; }
+  .navlabel { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mid); margin: 0 0 6px 12px; }
+  .chips { display: flex; flex-direction: column; gap: 2px; }
+  .chip { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: transparent; border-radius: 10px; padding: 8px 12px; font-size: 15px; cursor: pointer; }
+  .chip span { color: var(--mid); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  .chip:hover { background: var(--soft); }
+  .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .chip[aria-pressed="true"] span { color: inherit; opacity: .85; }
+  .clear { align-self: flex-start; margin-left: 12px; border: 0; background: none; padding: 0; color: var(--accent); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
-  .count { color: var(--mid); font-size: 14px; margin: 18px 0 12px; }
-  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; padding-bottom: 44px; }
+  .chip[data-n="0"]:not([aria-pressed="true"]) { opacity: .45; }
+  .count { color: var(--mid); font-size: 14px; margin: 6px 0 12px; }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; padding-bottom: 44px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; text-decoration: none; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: transform .16s ease, border-color .16s ease; }
   .card:hover { transform: translateY(-3px); border-color: var(--accent); }
   .shot { position: relative; aspect-ratio: 16 / 10; background: var(--soft); overflow: hidden; border-bottom: 1px solid var(--line); }
@@ -113,6 +116,18 @@
   footer { border-top: 1px solid var(--line); padding: 22px 0 46px; color: var(--mid); font-size: 14px; }
   footer p { margin: 0 0 8px; max-width: 82ch; }
 
+  @media (max-width: 899px) {
+    .layout { display: block; margin-top: 14px; }
+    .side { top: 0; z-index: 5; max-height: none; overflow: visible; gap: 8px; margin: 0 -22px; padding: 12px 22px 10px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .facet { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .navlabel { flex: none; min-width: 46px; margin: 0; }
+    .chips { flex-direction: row; gap: 8px; overflow-x: auto; min-width: 0; padding: 2px 0; scrollbar-width: thin; }
+    .chip { flex: none; width: auto; border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 6px 13px; font-size: 14px; white-space: nowrap; gap: 5px; }
+    .chip:hover { background: var(--card); border-color: var(--accent); }
+    .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); }
+    .clear { margin-left: 54px; }
+    .count { margin-top: 16px; }
+  }
   @media (max-width: 900px) {
     .sheet { inset: 0; border-radius: 0; grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
     .stage { padding: 12px; }
@@ -122,6 +137,7 @@
   }
   @media (max-width: 560px) {
     .wrap { padding: 0 14px; }
+    .side { margin: 0 -14px; padding: 12px 14px 10px; }
     .board { grid-template-columns: 1fr; }
     .lead { font-size: 16.5px; }
   }
@@ -149,22 +165,23 @@
     </div>
   </header>
 </div>
-<div class="controls">
-  <div class="wrap">
+<div class="wrap layout">
+  <nav class="side" aria-label="Search and filter the board">
     <label class="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <span class="sr">Search the board</span>
-      <input id="q" type="search" placeholder="Search, for example: icons, React, free, animation" autocomplete="off">
+      <input id="q" type="search" placeholder="Search, e.g. icons, React" autocomplete="off">
     </label>
-    <div class="chips" id="groups" role="group" aria-label="Filter by group"></div>
-    <div class="chips" id="prices" role="group" aria-label="Filter by price"></div>
-  </div>
+    <div class="facet"><p class="navlabel" id="group-label">Group</p><div class="chips" id="groups" role="group" aria-labelledby="group-label"></div></div>
+    <div class="facet"><p class="navlabel" id="price-label">Price</p><div class="chips" id="prices" role="group" aria-labelledby="price-label"></div></div>
+    <button class="clear" id="clear" type="button" hidden>Clear filters</button>
+  </nav>
+  <main>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="board" id="board"></div>
+    <div class="empty" id="empty" hidden>Nothing matches that. Try a shorter search or fewer filters.<br><button class="btn" id="reset" type="button">Show everything</button></div>
+  </main>
 </div>
-<main class="wrap">
-  <p class="count" id="count" aria-live="polite"></p>
-  <div class="board" id="board"></div>
-  <div class="empty" id="empty" hidden>Nothing matches that. Try a shorter search or fewer filters.<br><button class="btn" id="reset" type="button">Show everything</button></div>
-</main>
 <footer>
   <div class="wrap">
     <p><b>Prices change.</b> Each price was read from the tool's own site on the date above. Check the site before you pay for anything.</p>
@@ -228,7 +245,7 @@
     return true;
   }
   function chip(kind, key, label, n) {
-    return '<button type="button" class="chip" data-kind="' + kind + '" data-key="' + esc(key) + '" aria-pressed="' + (state[kind] === key) + '">' + esc(label) + '<span>' + n + '</span></button>';
+    return '<button type="button" class="chip" data-kind="' + kind + '" data-key="' + esc(key) + '" data-n="' + n + '" aria-pressed="' + (state[kind] === key) + '">' + esc(label) + '<span>' + n + '</span></button>';
   }
   function picture(t, big) {
     if (t.img) return '<img src="img/' + esc(t.slug) + (big ? '' : '-s') + '.webp" alt="The ' + esc(t.name) + ' home page" width="' + (big ? 1440 : 720) + '" height="' + (big ? 900 : 450) + '"' + (big ? '' : ' loading="lazy"') + '>';
@@ -237,12 +254,13 @@
   function render() {
     var forGroup = tools.filter(function (t) { return matches(t, 'group'); });
     var forPrice = tools.filter(function (t) { return matches(t, 'price'); });
-    var gh = '<span class="chiplabel">Group</span>' + chip('group', 'all', 'All', forGroup.length);
+    var gh = chip('group', 'all', 'All', forGroup.length);
     Object.keys(groups).forEach(function (g) { gh += chip('group', g, groups[g], forGroup.filter(function (t) { return t.group === g; }).length); });
     $('groups').innerHTML = gh;
-    var ph = '<span class="chiplabel">Price</span>' + chip('price', 'all', 'Any', forPrice.length);
+    var ph = chip('price', 'all', 'Any', forPrice.length);
     Object.keys(PRICE).forEach(function (p) { ph += chip('price', p, PRICE[p], forPrice.filter(function (t) { return t.price === p; }).length); });
     $('prices').innerHTML = ph;
+    $('clear').hidden = state.group === 'all' && state.price === 'all' && !state.q;
 
     shown = tools.filter(function (t) { return matches(t); });
     $('count').textContent = shown.length === tools.length ? 'Showing all ' + tools.length + ' tools. Click one to open it.' : 'Showing ' + shown.length + ' of ' + tools.length + ' tools';
@@ -293,7 +311,7 @@
     if (card) { e.preventDefault(); open(shown.findIndex(function (t) { return t.slug === card.dataset.slug; }), card); return; }
     var b = e.target.closest('.chip');
     if (b) { state[b.dataset.kind] = b.dataset.key; render(); var again = document.querySelector('.chip[data-kind="' + b.dataset.kind + '"][data-key="' + b.dataset.key + '"]'); if (again) again.focus(); return; }
-    if (e.target.id === 'reset') { state = { q: '', group: 'all', price: 'all' }; $('q').value = ''; render(); $('q').focus(); return; }
+    if (e.target.id === 'reset' || e.target.id === 'clear') { state = { q: '', group: 'all', price: 'all' }; $('q').value = ''; render(); $('q').focus(); return; }
     if (e.target === $('slide')) close();
   });
   $('play').addEventListener('click', function () { open(0, $('play')); });
